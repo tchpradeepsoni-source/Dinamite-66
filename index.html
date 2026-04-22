@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>D66 Final System</title>
+
+<style>
+body{background:#111;color:#fff;font-family:sans-serif;padding:10px;}
+textarea{width:100%;height:160px;background:#1e1e1e;color:#0f0;}
+button{padding:10px;margin:5px;background:#00ffcc;border:none;}
+#output{background:black;color:lime;padding:10px;}
+img{margin:5px;}
+</style>
+
+</head>
+
+<body>
+
+<h2>💣 D66 FINAL</h2>
+
+<input type="file" id="files" multiple>
+<br><br>
+
+<textarea id="code">
+files load
+show img photo.png
+play sound song.mp3
+</textarea>
+
+<br>
+<button onclick="run()">RUN</button>
+<button onclick="saveProject()">💾 SAVE PROJECT</button>
+<input type="file" onchange="loadProject(event)">
+
+<div id="output"></div>
+
+<script>
+
+let fileMap = {};
+
+// UPLOAD FILES
+files.onchange = function(e){
+  fileMap = {};
+  let list = e.target.files;
+
+  for(let f of list){
+    let reader = new FileReader();
+    reader.onload = function(){
+      fileMap[f.name] = {
+        type: f.type,
+        data: reader.result
+      };
+    };
+    reader.readAsDataURL(f);
+  }
+};
+
+// RUN
+function run(// VARIABLE
+if(line.startsWith("set")){
+  let p=line.split(" ");
+  vars[p[1]]=p[2];
+}
+
+// PRINT VARIABLE
+else if(line.startsWith("print")){
+  let v=line.replace("print","").trim();
+  output.innerHTML += (vars[v] || v) + "<br>";
+}){
+  output.innerHTML="";
+  let lines = code.value.split("\n");
+
+  for(let line of lines){
+    line=line.trim();
+
+    if(line=="files load"){
+      output.innerHTML += "Files: "+Object.keys(fileMap).length+"<br>";
+    }
+
+    else if(line.startsWith("show img")){
+      let name=line.split(" ")[2];
+      let f=fileMap[name];
+
+      if(f && f.type.startsWith("image")){
+        let img=document.createElement("img");
+        img.src=f.data;
+        img.width=120;
+        output.appendChild(img);
+      }
+    }
+
+    else if(line.startsWith("play sound")){
+      let name=line.split(" ")[2];
+      let f=fileMap[name];
+
+      if(f){
+        let audio=new Audio(f.data);
+        audio.play();
+      }
+    }
+  }
+}
+
+// SAVE PROJECT
+function saveProject(){
+
+  let project = {
+    code: code.value,
+    files: fileMap
+  };
+
+  let blob = new Blob([JSON.stringify(project)], {type:"application/json"});
+  let a = document.createElement("a");
+
+  a.href = URL.createObjectURL(blob);
+  a.download = "d66_project.json";
+  a.click();
+}
+
+// LOAD PROJECT
+function loadProject(e){
+
+  let file = e.target.files[0];
+  let reader = new FileReader();
+
+  reader.onload = function(){
+
+    let project = JSON.parse(reader.result);
+
+    code.value = project.code;
+    fileMap = project.files;
+
+    alert("Project Loaded!");
+  };
+
+  reader.readAsText(file);
+}
+
+</script>
+
+</body>
+</html>
